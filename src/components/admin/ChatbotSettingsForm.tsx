@@ -142,7 +142,7 @@ const ChatbotSettingsForm = () => {
             </ol>
             <p className="text-muted-foreground">
               <strong>Cómo se muestra:</strong> con el enlace del chat, el botón flotante de la tienda ofrece <em>dos opciones</em>: el asistente y WhatsApp.
-              Si solo pegas el código de instalación, se usa el botón propio del widget y el de WhatsApp pasa a la izquierda.
+              Si solo pegas el código de instalación, se usa el botón propio del widget y el de WhatsApp se coloca justo encima.
               No necesitas credenciales de WhatsApp para el chatbot: conectar WhatsApp al asistente se hace aparte, en la pestaña Canales de Fácil Correo.
             </p>
           </div>
