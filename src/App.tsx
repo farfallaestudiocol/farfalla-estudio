@@ -66,6 +66,7 @@ import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
 import GuestOrderTracking from "./pages/GuestOrderTracking";
 import SearchResults from "./pages/SearchResults";
+import MarquillasInstructions from "./pages/MarquillasInstructions";
 import Catalog from "./pages/Catalog";
 import PrivacyPolicy from "./pages/legal/PrivacyPolicy";
 import TermsAndConditions from "./pages/legal/TermsAndConditions";
@@ -160,6 +161,7 @@ const App = () => (
                 <Route path="/categoria/:categorySlug" element={<CategoryPage />} />
                 <Route path="/producto/:productSlug" element={<ProductDetail />} />
                 <Route path="/productos" element={<Catalog />} />
+                <Route path="/marquillas" element={<MarquillasInstructions />} />
                 <Route path="/buscar" element={<SearchResults />} />
                 <Route path="/privacidad" element={<PrivacyPolicy />} />
                 <Route path="/terminos" element={<TermsAndConditions />} />
