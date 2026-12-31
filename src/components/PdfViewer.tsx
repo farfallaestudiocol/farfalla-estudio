@@ -5,6 +5,8 @@ import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 interface PdfViewerProps {
   /** Dirección del PDF (mismo dominio). */
   src: string;
+  /** Imágenes de las páginas, por si el navegador no logra dibujar el PDF. */
+  fallbackImages?: string[];
   /** Texto alternativo para lectores de pantalla. */
   label: string;
   /** Ancho máximo de cada página, en píxeles CSS. */
@@ -16,7 +18,7 @@ interface PdfViewerProps {
  * igual en computador y celular (los navegadores móviles no muestran PDFs incrustados).
  * pdf.js se carga solo cuando se abre la página que lo usa.
  */
-const PdfViewer = ({ src, label, maxWidth = 860 }: PdfViewerProps) => {
+const PdfViewer = ({ src, label, fallbackImages, maxWidth = 860 }: PdfViewerProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -31,9 +33,10 @@ const PdfViewer = ({ src, label, maxWidth = 860 }: PdfViewerProps) => {
     (async () => {
       try {
         const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-        const worker = (await import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url')).default;
-        pdfjs.GlobalWorkerOptions.workerSrc = worker;
-        const task = pdfjs.getDocument({ url: src });
+        // El worker se empaqueta como .js (con ?worker): algunos servidores entregan los .mjs con un
+        // tipo de archivo que el navegador rechaza y el visor fallaba solo en esos servidores.
+        const PdfWorker = (await import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker')).default;
+        const task = pdfjs.getDocument({ url: src, worker: new pdfjs.PDFWorker({ port: new PdfWorker() as never }) });
         loaded = await task.promise;
         if (cancelled) {
           loaded.destroy();
@@ -111,11 +114,24 @@ const PdfViewer = ({ src, label, maxWidth = 860 }: PdfViewerProps) => {
           <Loader2 className="h-5 w-5 animate-spin" /> Cargando el documento...
         </div>
       )}
-      {status === 'error' && (
+      {status === 'error' && (fallbackImages?.length ? (
+        <div className="flex flex-col items-center gap-6">
+          {fallbackImages.map((img, i) => (
+            <img
+              key={img}
+              src={img}
+              alt={`${label}, página ${i + 1} de ${fallbackImages.length}`}
+              style={{ maxWidth }}
+              className="w-full rounded-lg border bg-white shadow-md"
+              loading={i === 0 ? 'eager' : 'lazy'}
+            />
+          ))}
+        </div>
+      ) : (
         <p className="py-10 text-center text-sm text-muted-foreground">
           No pudimos mostrar el documento aquí. Usa el botón «Descargar PDF» para verlo.
         </p>
-      )}
+      ))}
       {status === 'ready' && doc && (
         <div className="flex flex-col items-center gap-6">
           {Array.from({ length: doc.numPages }, (_, i) => (

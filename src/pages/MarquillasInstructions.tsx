@@ -9,6 +9,7 @@ import { useSeo } from '@/hooks/useSeo';
 import { useToast } from '@/hooks/use-toast';
 
 export const MARQUILLAS_PDF = '/docs/instrucciones-marquillas-termoadhesivas.pdf';
+export const MARQUILLAS_PAGES = [1, 2].map((n) => `/docs/instrucciones-marquillas-pagina-${n}.webp`);
 export const MARQUILLAS_PATH = '/marquillas';
 const TITLE = 'Instrucciones de uso de marquillas termoadhesivas';
 
@@ -76,7 +77,7 @@ const MarquillasInstructions = () => {
         </div>
 
         <section className="mt-8" aria-label="Visor del documento">
-          <PdfViewer src={MARQUILLAS_PDF} label={TITLE} />
+          <PdfViewer src={MARQUILLAS_PDF} label={TITLE} fallbackImages={MARQUILLAS_PAGES} />
         </section>
 
         <section className="mt-12" aria-labelledby="pasos">
